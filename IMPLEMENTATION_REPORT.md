@@ -135,3 +135,18 @@ Grouped cross-validation accuracy: raw spectrum with PLS-DA 0.81 (+/-0.17) and w
 - Evaluate raw-spectrum vs. mechanistic-feature classification on independent, real data; train and test the CNN.
 
 - Calibrate the rule-based thresholds; add license, installation documentation, CI and an example dataset.
+
+## 9. Addendum: presets, grouping and first real-data validation (30 November 2026)
+This section records what was added after the original delivery; sections 1-8 are left as written.
+
+- **Added** (13 tests, 44 in total; the original 31 pass unchanged): organism presets (`organism="synechocystis"`: APC band at
+  660 nm, phycoerythrin excluded), replicate grouping from sample-name patterns (`grouping=`), and a fix for
+  `cs.to_json()` failing when a custom reference library is passed. Defaults are unchanged (pinned in a test). See `CHANGES.md`.
+- **Real-data validation** on one dataset (from Zavřel et al. 2021, *Algal Research* 56:102328: 32 whole-cell spectra of
+  *Synechocystis*, 11 cultures, four light x CO2 conditions, three growth phases) against extract pigments: Car/Chl validated (Spearman rho 0.94), APC/PC moderately supported (0.82),
+  PC/Chl and PBS/Chl not established (anomaly in the last growth phase of high-CO2 cultures, cause unexplained).
+  NNLS beat the Gaussian fit on every ratio. Details and caveats are in the README.
+- **Raw spectrum vs. mechanistic features** (leave-one-culture-out, 11 cultures): the CO2 level is separable only from the
+  spectrum, not from the four pigment ratios, so on this dataset the features do not beat the raw spectrum; they help
+  interpretation. This answers the open question of section 5.2 only for one dataset and exploratory sample size.
+- **Still open:** measured reference spectra, explanation of the phase-3 anomaly, validation on further datasets, CNN training.
