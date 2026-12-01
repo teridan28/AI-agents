@@ -2,6 +2,8 @@
 
 *Cyanobacteria Absorption Spectra: Analysis & Deconvolution. What was built, how it was built, and how it relates to the project.*
 
+*Update (December 2026): the caveat in 5.2 and sections 6, 7 and 8 were revised after the first validation on real data. `README.md` holds the current status and usage, `CHANGES.md` lists what changed since the original delivery.*
+
 ## 1. Purpose
 
 The project overview describes an open-source Python library that recovers pigment contributions from in vivo whole-cell absorption spectra of cyanobacteria. It then derives physiological parameters with quantified uncertainty, validated against synthetic ground truth. This report summarises what was implemented from that specification, what the delivered package contains, and how each part maps back to the project text.
@@ -91,7 +93,7 @@ Consequences for the defaults: NNLS is the default method because it is the more
 
 Grouped cross-validation accuracy: raw spectrum with PLS-DA 0.81 (+/-0.17) and with logistic regression 0.96 (+/-0.08); deconvolution features with PLS-DA and with logistic regression 1.00.
 
-**Caveat:** this is not an answer to the central scientific question of the project. The synthetic classes were defined directly through pigment ratios, so features from deconvolution are favoured by construction. What is delivered is the infrastructure for the comparison; the decisive test requires real data or synthetic classes that differ in other ways than by ratios.
+**Caveat:** this is not an answer to the central scientific question of the project. The synthetic classes were defined directly through pigment ratios, so features from deconvolution are favoured by construction. What is delivered is the infrastructure for the comparison; the decisive test requires real data or synthetic classes that differ in other ways than by ratios. A first comparison on one real dataset was added later (README, "Classifying the conditions").
 
 ## 6. Status against the roadmap
 
@@ -103,18 +105,19 @@ Grouped cross-validation accuracy: raw spectrum with PLS-DA 0.81 (+/-0.17) and w
 | Preprocessing                                   | Done       | Every step logged.                                                                 |
 | Reference spectral library                      | Partial    | Mechanism complete; shipped spectra are parametric placeholders.                   |
 | Deconvolution (both methods)                    | Done       | With AIC/BIC and uncertainty.                                                      |
-| Benchmark                                       | Partial    | Default chosen; synthetic data only.                                               |
+| Benchmark                                       | Partial    | Default chosen on synthetic data; first real-data validation on one dataset (README). |
 | Derived parameters                              | Done       |                                                                                    |
 | Visualisation                                   | Done       |                                                                                    |
-| Classification                                  | Partial    | CNN training untested; thresholds uncalibrated; comparison only on synthetic data. |
+| Classification                                  | Partial    | CNN training untested; thresholds uncalibrated; comparison run on synthetic data and on one real dataset. |
 | Handover packaging                              | Done       | JSON, session file, Excel bytes, analyze().                                        |
-| Installation docs, license, CI, example dataset | Not done   | Marked TBD in the overview.                                                        |
+| Organism presets and name-pattern grouping      | Done       | Opt-in, defaults unchanged (CHANGES.md).                                           |
+| Installation docs, license, CI, example dataset | Not done   | TBD                                                                                |
 
 ## 7. Known limitations
 
 - The built-in reference library consists of parametric Gaussian placeholders at the in vivo band positions, not measured spectra, and it uses the same templates as the synthetic generator. Band jitter in the generator mitigates this circularity, but NNLS accuracy on real data depends on measured references.
 
-- All benchmark numbers hold for synthetic data. Validation on real cultures, for example against extracted pigments, is still required.
+- Benchmark numbers hold for synthetic data. A first validation on one real dataset (one species, 11 cultures) is in the README: Car/Chl is validated, PC/Chl and PBS/Chl are not established, and the package effect is not modelled.
 
 - Bootstrap and Monte Carlo uncertainty capture noise only. Systematic error (reference mismatch, wrong scattering) is not included, so the error against truth is often several times the reported standard deviation.
 
@@ -130,23 +133,8 @@ Grouped cross-validation accuracy: raw spectrum with PLS-DA 0.81 (+/-0.17) and w
 
 - Add measured reference spectra of the pigments and re-run the benchmark with them.
 
-- Validate on real spectra of cultures grown under known light and nutrient regimes.
+- Validate on further real datasets of cultures grown under known light and nutrient regimes (a first dataset is done, see README); explain the phase-3 anomaly of PC/Chl at high CO2.
 
-- Evaluate raw-spectrum vs. mechanistic-feature classification on independent, real data; train and test the CNN.
+- Repeat the raw-spectrum vs. mechanistic-feature classification on further independent real datasets (a first comparison is in the README); train and test the CNN.
 
 - Calibrate the rule-based thresholds; add license, installation documentation, CI and an example dataset.
-
-## 9. Addendum: presets, grouping and first real-data validation (30 November 2026)
-This section records what was added after the original delivery; sections 1-8 are left as written.
-
-- **Added** (13 tests, 44 in total; the original 31 pass unchanged): organism presets (`organism="synechocystis"`: APC band at
-  660 nm, phycoerythrin excluded), replicate grouping from sample-name patterns (`grouping=`), and a fix for
-  `cs.to_json()` failing when a custom reference library is passed. Defaults are unchanged (pinned in a test). See `CHANGES.md`.
-- **Real-data validation** on one dataset (from Zavřel et al. 2021, *Algal Research* 56:102328: 32 whole-cell spectra of
-  *Synechocystis*, 11 cultures, four light x CO2 conditions, three growth phases) against extract pigments: Car/Chl validated (Spearman rho 0.94), APC/PC moderately supported (0.82),
-  PC/Chl and PBS/Chl not established (anomaly in the last growth phase of high-CO2 cultures, cause unexplained).
-  NNLS beat the Gaussian fit on every ratio. Details and caveats are in the README.
-- **Raw spectrum vs. mechanistic features** (leave-one-culture-out, 11 cultures): the CO2 level is separable only from the
-  spectrum, not from the four pigment ratios, so on this dataset the features do not beat the raw spectrum; they help
-  interpretation. This answers the open question of section 5.2 only for one dataset and exploratory sample size.
-- **Still open:** measured reference spectra, explanation of the phase-3 anomaly, validation on further datasets, CNN training.
